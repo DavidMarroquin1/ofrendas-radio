@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plataforma de Ofrendas</title>
+<title>Plataforma de Ofrendas · Radio Iximche</title>
+<link rel="icon" href="favicon.png">
 <meta name="robots" content="noindex">
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
@@ -16,7 +17,7 @@
    PICTURE: la cifra total grande y las barras de quién dio más, arriba al abrir.
    COLOUR and TYPE: rojo radio #b3261e, amarillo maíz #f4c430, blanco; Rubik + Inter.
    LAYOUT: franja roja con pestañas, una columna de hasta 1100px, tablas que se apilan en el teléfono. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17120f);--card:light-dark(#fff,#221b17);--ink:light-dark(#201a17,#f3ece6);--mute:light-dark(#6d625b,#b3a69c);--line:light-dark(#e7e1da,#3a302a);--red:#b3261e;--red2:light-dark(#8f1d17,#e0574d);--corn:#f4c430;--ok:light-dark(#2f6b3a,#7fc68b);--esp:#c98a00;--gary:#5a4a9a}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17120f);--card:light-dark(#fff,#221b17);--ink:light-dark(#201a17,#f3ece6);--mute:light-dark(#6d625b,#b3a69c);--line:light-dark(#e7e1da,#3a302a);--red:#234a8c;--red2:light-dark(#1e3c73,#8fb6ff);--corn:#ffd400;--ok:light-dark(#2f6b3a,#7fc68b);--esp:#c98a00;--gary:#5a4a9a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -44,9 +45,8 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <div id="appMain" hidden>
 <header class="top"><div class="wrap">
-<svg class="dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="6"/><circle cx="100" cy="100" r="62" fill="none" stroke="#fff" stroke-width="4"/><circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-width="3"/><circle cx="100" cy="100" r="9" fill="#fff"/></svg>
-<h1>Plataforma de Ofrendas</h1>
-<p>Informes unificados de todas las unidades móviles</p>
+<div style="display:flex;align-items:center;gap:14px"><img src="logo.png" alt="Radio Iximche 97.5 FM" width="64" height="64" style="border-radius:50%;flex:none;background:#fff"><div><h1>Plataforma de Ofrendas</h1>
+<p>Radio Iximche 97.5 FM · informes unificados de todas las unidades móviles</p></div></div>
 <span class="sync" id="sync">Conectando…</span>
 <span style="float:right;display:flex;gap:6px;margin-top:4px"><button class="hbtn" id="btnAct">Actualizar</button><button class="hbtn" id="btnSalir">Salir</button></span>
 <nav class="tabs" aria-label="Secciones">
@@ -184,7 +184,7 @@ td.r,th.r{text-align:right}
 </section>
 </main>
 </div>
-<section id="login" hidden><div class="card" style="width:min(420px,100%);display:grid;gap:12px"><div style="width:56px;height:56px;border-radius:16px;background:var(--red);display:grid;place-items:center;color:#fff;font:700 24px Rubik,sans-serif">Q</div><h1 style="font-size:26px">Plataforma de Ofrendas</h1><p class="lbl" style="margin:0">Entre con el correo y la contraseña que le dio el administrador.</p><form id="fLogin"><label class="lbl" style="display:grid;gap:4px">Correo<input class="inp" type="email" name="email" required autocomplete="username"></label><label class="lbl" style="display:grid;gap:4px">Contraseña<input class="inp" type="password" name="pass" required autocomplete="current-password"></label><button class="btn pri">Entrar</button></form><p class="lbl" id="lMsg" style="margin:0"></p></div></section>
+<section id="login" hidden><div class="card" style="width:min(420px,100%);display:grid;gap:12px"><img src="logo.png" alt="Radio Iximche 97.5 FM" width="84" height="84" style="border-radius:50%;display:block"><h1 style="font-size:26px">Plataforma de Ofrendas</h1><p class="lbl" style="margin:0">Entre con el correo y la contraseña que le dio el administrador.</p><form id="fLogin"><label class="lbl" style="display:grid;gap:4px">Correo<input class="inp" type="email" name="email" required autocomplete="username"></label><label class="lbl" style="display:grid;gap:4px">Contraseña<input class="inp" type="password" name="pass" required autocomplete="current-password"></label><button class="btn pri">Entrar</button></form><p class="lbl" id="lMsg" style="margin:0"></p></div></section>
 
 <style>
 dialog{border:0;border-radius:18px;padding:20px;width:min(460px,94vw);background:var(--card);color:var(--ink)}
