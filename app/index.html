@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3261e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ofrendas">
+<title>Ofrendas Unidad Móvil</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#201a17;--mute:#6d625b;--line:#e7e1da;--red:#b3261e;--red2:#8f1d17;--corn:#f4c430;--ok:#2f6b3a;--esp:#c98a00;--gary:#5a4a9a}
+@media (prefers-color-scheme:dark){:root{--bg:#17120f;--card:#221b17;--ink:#f3ece6;--mute:#b3a69c;--line:#3a302a;--red2:#e0574d;--ok:#7fc68b}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 16px}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:21px}.top small{opacity:.85;font-size:13px;display:block}
+.chip{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.view{display:none;padding:16px 0}.view.on{display:block}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.big{font-weight:800;font-size:clamp(34px,11vw,48px);line-height:1;color:var(--red2);margin:6px 0 12px}
+.kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kg div{background:var(--bg);border-radius:10px;padding:8px 10px}.kg b{display:block;font-size:16px}.kg span{font-size:12px;color:var(--mute)}
+.lbl{font-size:13px;color:var(--mute)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;gap:10px;flex-wrap:wrap}.sec h2{font-size:19px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:var(--red)}
+.ic.e{background:var(--esp)}.ic.g{background:var(--gary)}
+.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--mute);font-size:13px}
+.empty{padding:22px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--red);color:#fff;border-color:var(--red)}.btn.corn{background:var(--corn);color:#201a17;border-color:var(--corn)}
+.btn.full{width:100%;font-size:17px;min-height:54px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--corn);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:42px;border-radius:99px;border:1px solid var(--line);background:var(--card);padding:0 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+form.f{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+input,select,textarea{min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+.only{display:none}.only.on{display:grid;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--mute)}td.r,th.r{text-align:right}
+.box{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{background:none;border:0;min-height:62px;display:grid;place-items:center;gap:2px;font-size:12px;color:var(--mute);cursor:pointer}
+nav.tabs svg{width:22px;height:22px}nav.tabs button[aria-current=page]{color:var(--red2);font-weight:700}
+nav.tabs .c{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;line-height:1}
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.setup{min-height:100vh;display:grid;align-content:center;padding:24px 16px}
+.setup .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px;max-width:440px;margin:0 auto;width:100%}
+.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- CONFIGURACIÓN INICIAL -->
+<div class="setup" id="setup" hidden>
+<form class="card" id="fSetup">
+<div style="width:56px;height:56px;border-radius:16px;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px">Q</div>
+<h1 style="font-size:24px">Datos de esta unidad</h1>
+<p class="lbl" style="margin:0">Cada ofrenda que registre este teléfono llevará su usuario y su número de unidad móvil.</p>
+<label>Usuario (su nombre)<input name="usuario" required autocomplete="name" placeholder="Ej. Juan Pérez"></label>
+<label>Número de unidad móvil<input name="movil" required inputmode="numeric" placeholder="Ej. 5"></label>
+<label>Actividad actual <span class="hint">(se puede cambiar)</span><input name="evento" placeholder="Ej. Radiomaratón diciembre 2026"></label>
+<button class="btn pri full">Empezar</button>
+</form>
+</div>
+
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+<div><h1>Ofrendas · Unidad <span id="hMovil"></span></h1><small id="hUser"></small></div>
+<button class="chip" id="btnCfg">Cambiar</button>
+</div></header>
+
+<main class="wrap">
+<!-- HOY -->
+<section class="view on" id="v-hoy">
+<div class="kpi">
+<span class="lbl" id="hoyLbl">Recaudado hoy</span>
+<div class="big num" id="kTot">Q0.00</div>
+<div class="kg">
+<div><b class="num" id="kEf">Q0</b><span>Efectivo</span></div>
+<div><b class="num" id="kGa">Q0</b><span>Grupo Gary</span></div>
+<div><b class="num" id="kEs">Q0</b><span>Ventas especie</span></div>
+</div>
+</div>
+<button class="btn pri full" data-go="registrar">+ Registrar ofrenda</button>
+<div class="sec"><h2>Registros de hoy</h2><span class="lbl" id="hoyN"></span></div>
+<div class="list" id="hoyList"></div>
+</section>
+
+<!-- REGISTRAR -->
+<section class="view" id="v-registrar">
+<h2 id="fTitle" style="font-size:22px;margin-bottom:12px">Registrar ofrenda</h2>
+<form class="f" id="fOf" autocomplete="off">
+<div class="seg" id="fTipo">
+<button type="button" data-t="efectivo" aria-pressed="true">Efectivo</button>
+<button type="button" data-t="especie" aria-pressed="false">En especie</button>
+<button type="button" data-t="gary" aria-pressed="false">Grupo Gary</button>
+</div>
+<div class="r2">
+<label>Fecha<input type="date" name="fecha" required></label>
+<label>Actividad<input name="evento" list="dlEvento"></label>
+</div>
+<div class="r2">
+<label>Municipio<input name="municipio" list="dlMuni" required></label>
+<label>Aldea / lugar<input name="aldea" list="dlAldea"></label>
+</div>
+<label><span id="lDon">Donante <span class="hint">(opcional)</span></span><input name="donante" list="dlDon"></label>
+<div class="only" data-only="gary"><label>Mes que cubre<input type="month" name="mes"></label></div>
+<div class="only on" data-only="efectivo gary"><label>Monto en quetzales<input type="number" name="monto" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
+<div class="only" data-only="especie">
+<div class="r2">
+<label>Tipo<select name="cat"><option>Animal</option><option>Grano</option><option>Otro</option></select></label>
+<label>Artículo<input name="articulo" list="dlArt" placeholder="Gallina, maíz…"></label>
+</div>
+<div class="r2">
+<label>Cantidad<input type="number" name="cantidad" inputmode="decimal" min="0" step="any" value="1"></label>
+<label>Unidad de medida<input name="medida" list="dlMed" value="unidades"></label>
+</div>
+</div>
+<label>Nota <span class="hint">(opcional)</span><textarea name="nota" rows="2"></textarea></label>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn pri" style="flex:1" type="submit">Guardar</button>
+<button class="btn" type="button" id="fCancel">Cancelar</button>
+<button class="btn" type="button" id="fDel" style="color:var(--red2);display:none">Eliminar</button>
+</div>
+</form>
+</section>
+
+<!-- ESPECIE -->
+<section class="view" id="v-especie">
+<h2 style="font-size:22px">Animales y productos</h2>
+<p class="lbl" style="margin:6px 0 12px">Lo que recibió esta unidad. Si alguien compra en el camino, toque <b>Vender</b> y anote el precio.</p>
+<div class="kg" style="margin-bottom:12px">
+<div><b class="num" id="ePend">0</b><span>Por vender</span></div>
+<div><b class="num" id="eVend">0</b><span>Vendidos</span></div>
+<div><b class="num" id="eIng">Q0</b><span>Ingreso</span></div>
+</div>
+<div class="seg" id="eFil" style="margin-bottom:12px"><button type="button" data-f="pend" aria-pressed="true">Por vender</button><button type="button" data-f="vend" aria-pressed="false">Vendidos</button><button type="button" data-f="todo" aria-pressed="false">Todos</button></div>
+<div class="list" id="eList"></div>
+</section>
+
+<!-- INFORME -->
+<section class="view" id="v-informe">
+<h2 style="font-size:22px">Informe del día</h2>
+<p class="lbl" style="margin:6px 0 12px">Genere el archivo del día y súbalo a la plataforma central, o envíelo por WhatsApp a quien lo sube.</p>
+<label style="margin-bottom:12px">Día del informe<input type="date" id="iFecha"></label>
+<div class="kpi" id="iResumen"></div>
+<div style="display:grid;gap:10px">
+<button class="btn pri full" id="iDescargar">Descargar informe (archivo)</button>
+<button class="btn corn full" id="iCompartir">Enviar por WhatsApp u otra app</button>
+</div>
+<p class="lbl" id="iMsg" style="margin-top:10px"></p>
+<div class="sec"><h2>Detalle</h2></div>
+<div class="box"><table id="iTabla"></table></div>
+</section>
+
+<!-- HISTORIAL -->
+<section class="view" id="v-historial">
+<h2 style="font-size:22px;margin-bottom:12px">Historial en este teléfono</h2>
+<input type="search" id="qHist" placeholder="Buscar donante, aldea, artículo…" style="margin-bottom:12px">
+<div class="box" style="margin-bottom:12px"><table id="hDias"></table></div>
+<div class="list" id="histList"></div>
+<p class="lbl" style="margin-top:18px">Los datos se guardan en este teléfono aunque no haya internet. No borre los datos del navegador hasta haber subido los informes.</p>
+</section>
+</main>
+
+<nav class="tabs">
+<button data-go="hoy" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoy</button>
+<button data-go="registrar"><span class="c">+</span>Registrar</button>
+<button data-go="especie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16l-1 11H5zM8 9V6a4 4 0 0 1 8 0v3"/></svg>Especie</button>
+<button data-go="informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Informe</button>
+<button data-go="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historial</button>
+</nav>
+</div>
+
+<dialog id="dConf"><form method="dialog"><h3>¿Eliminar este registro?</h3><p class="lbl" style="margin:0">No se puede deshacer.</p>
+<div style="display:flex;gap:10px"><button class="btn pri" value="ok" style="flex:1">Sí, eliminar</button><button class="btn" value="cancel">Cancelar</button></div></form></dialog>
+
+<dialog id="dVenta"><form method="dialog" id="fV">
+<h3 id="vT">Vender</h3><p class="lbl" id="vI" style="margin:0"></p>
+<div class="r2"><label>Cantidad vendida<input type="number" name="cant" min="0" step="any" inputmode="decimal" required></label>
+<label>Precio total (Q)<input type="number" name="precio" min="0" step="0.01" inputmode="decimal" required></label></div>
+<p class="lbl" id="vU" style="margin:0"></p>
+<label>Comprador <span class="hint">(opcional)</span><input name="comprador"></label>
+<div id="vH"></div>
+<div style="display:flex;gap:10px"><button class="btn pri" style="flex:1" value="ok">Guardar venta</button><button class="btn" value="cancel" formnovalidate>Cerrar</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+<datalist id="dlEvento"></datalist><datalist id="dlMuni"></datalist><datalist id="dlAldea"></datalist><datalist id="dlDon"></datalist>
+<datalist id="dlArt"><option>Gallina</option><option>Gallo</option><option>Pato</option><option>Chompipe / pavo</option><option>Cerdo</option><option>Cabra</option><option>Maíz</option><option>Frijol</option><option>Café</option><option>Huevos</option><option>Verduras</option></datalist>
+<datalist id="dlMed"><option>unidades</option><option>libras</option><option>arrobas</option><option>quintales</option><option>docenas</option><option>costales</option></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q=n=>'Q'+(Number(n)||0).toLocaleString('es-GT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const Q0=n=>'Q'+Math.round(Number(n)||0).toLocaleString('es-GT');
+const nf=n=>(Number(n)||0).toLocaleString('es-GT',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const hora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtF=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+
+/* ---------- datos locales ---------- */
+const KC='ofr-config',KR='ofr-registros';
+let cfg={},R={};
+try{cfg=JSON.parse(localStorage.getItem(KC)||'{}')}catch(e){}
+try{R=JSON.parse(localStorage.getItem(KR)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KR,JSON.stringify(R))}catch(e){toast('No se pudo guardar en el teléfono')}};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+const all=()=>Object.values(R);
+const uid=()=>'u'+slug(cfg.movil)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const vC=o=>(o.ventas||[]).reduce((a,v)=>a+(+v.cant||0),0),vQ=o=>(o.ventas||[]).reduce((a,v)=>a+(+v.precio||0),0),pend=o=>Math.max(0,(+o.cantidad||0)-vC(o));
+const ventasDia=d=>all().flatMap(o=>(o.ventas||[]).filter(v=>v.fecha===d));
+const titulo=o=>o.tipo==='especie'?nf(o.cantidad)+' '+(o.medida&&o.medida!=='unidades'?o.medida+' de ':'')+(o.articulo||'Especie'):(o.donante||(o.tipo==='gary'?'Miembro Gary':'Ofrenda en efectivo'));
+
+/* ---------- configuración ---------- */
+function showApp(){
+  const ok=cfg.usuario&&cfg.movil;
+  $('#setup').hidden=!!ok;$('#app').hidden=!ok;
+  if(ok){$('#hMovil').textContent=cfg.movil;$('#hUser').textContent=cfg.usuario+(cfg.evento?' · '+cfg.evento:'');render()}
+}
+$('#fSetup').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  cfg={usuario:f.usuario.value.trim(),movil:f.movil.value.trim(),evento:f.evento.value.trim()};
+  try{localStorage.setItem(KC,JSON.stringify(cfg))}catch(_){}
+  showApp();resetForm();
+});
+$('#btnCfg').addEventListener('click',()=>{const f=$('#fSetup');f.usuario.value=cfg.usuario||'';f.movil.value=cfg.movil||'';f.evento.value=cfg.evento||'';$('#setup').hidden=false;$('#app').hidden=true});
+
+/* ---------- navegación ---------- */
+let editId=null;
+function go(v){
+  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  $$('nav.tabs button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(v==='registrar'&&!editId)resetForm();
+  if(v==='informe')renderInforme();
+  scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){if(b.dataset.go==='registrar')editId=null;go(b.dataset.go)}});
+
+/* ---------- formulario ---------- */
+const F=$('#fOf');let tipo='efectivo';
+function setTipo(t){
+  tipo=t;$$('#fTipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  $$('#fOf .only').forEach(d=>d.classList.toggle('on',d.dataset.only.split(' ').includes(t)));
+  $('#lDon').innerHTML=t==='gary'?'Nombre del miembro del Grupo Gary':'Donante <span class="hint">(opcional)</span>';
+  F.donante.required=t==='gary';
+  if(t==='gary'&&!F.mes.value)F.mes.value=hoy().slice(0,7);
+}
+$('#fTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTipo(b.dataset.t)});
+function resetForm(){
+  const keep={municipio:F.municipio.value,aldea:F.aldea.value};
+  F.reset();F.fecha.value=hoy();F.evento.value=cfg.evento||'';F.municipio.value=keep.municipio;F.aldea.value=keep.aldea;
+  F.cantidad.value=1;F.medida.value='unidades';$('#fTitle').textContent='Registrar ofrenda';$('#fDel').style.display='none';setTipo(tipo);
+}
+function editar(id){
+  const o=R[id];if(!o)return;editId=id;go('registrar');F.reset();setTipo(o.tipo);
+  for(const k of ['fecha','evento','municipio','aldea','donante','monto','cat','articulo','cantidad','medida','nota','mes'])if(F[k])F[k].value=o[k]??'';
+  $('#fTitle').textContent='Editar registro';$('#fDel').style.display='';
+}
+F.addEventListener('submit',e=>{
+  e.preventDefault();const g=k=>(F[k].value||'').trim();
+  const prev=editId&&R[editId];
+  const o={id:editId||uid(),tipo,fecha:g('fecha'),hora:prev?.hora||hora(),evento:g('evento'),municipio:g('municipio'),aldea:g('aldea'),donante:g('donante'),nota:g('nota'),
+    usuario:prev?.usuario||cfg.usuario,movil:prev?.movil||cfg.movil,creado:prev?.creado||new Date().toISOString(),modificado:new Date().toISOString()};
+  if(tipo==='especie'){Object.assign(o,{cat:g('cat'),articulo:g('articulo')||'Especie',cantidad:+g('cantidad')||0,medida:g('medida')||'unidades'});if(!o.cantidad)return toast('Escriba la cantidad');if(prev?.ventas?.length){o.ventas=prev.ventas;if(o.cantidad<vC(o))return toast('Ya se vendieron '+nf(vC(o))+'; la cantidad no puede ser menor')}}
+  else{o.monto=+g('monto')||0;if(!o.monto)return toast('Escriba el monto');if(tipo==='gary')o.mes=g('mes')}
+  R[o.id]=o;save();toast(prev?'Cambios guardados':'Ofrenda guardada');editId=null;resetForm();render();if(prev)go('hoy');
+});
+$('#fCancel').addEventListener('click',()=>{editId=null;go('hoy')});
+$('#fDel').addEventListener('click',()=>{const d=$('#dConf');d.returnValue='';d.showModal();d.addEventListener('close',()=>{if(d.returnValue==='ok'){delete R[editId];save();editId=null;render();go('hoy');toast('Eliminado')}},{once:true})});
+
+/* ---------- vistas ---------- */
+function itemHTML(o){
+  const ic=o.tipo==='especie'?'<span class="ic e">ESP</span>':o.tipo==='gary'?'<span class="ic g">GRY</span>':'<span class="ic">Q</span>';
+  const r=o.tipo==='especie'?(vC(o)?`<span class="lbl num">${nf(vC(o))} vend. · ${Q0(vQ(o))}</span>`:`<span class="lbl">${esc(o.cat||'')}</span>`):`<b class="num">${Q(o.monto)}</b>`;
+  return `<button class="item" data-edit="${esc(o.id)}">${ic}<span><b>${esc(titulo(o))}</b><small>${esc([o.aldea,o.municipio].filter(Boolean).join(', '))} · ${esc(o.hora||'')}${o.fecha!==hoy()?' · '+esc(fmtF(o.fecha)):''}</small></span>${r}</button>`;
+}
+const sum=(l,t)=>l.filter(o=>o.tipo===t).reduce((a,o)=>a+(+o.monto||0),0);
+function render(){
+  const d=hoy(),l=all().filter(o=>o.fecha===d).sort((a,b)=>(b.creado||'').localeCompare(a.creado||''));
+  const ef=sum(l,'efectivo'),ga=sum(l,'gary'),vd=ventasDia(d).reduce((a,v)=>a+(+v.precio||0),0);
+  $('#kTot').textContent=Q(ef+ga+vd);$('#kEf').textContent=Q0(ef);$('#kGa').textContent=Q0(ga);
+  $('#kEs').textContent=Q0(vd);
+  $('#hoyLbl').textContent='Recaudado hoy · '+fmtF(d);
+  $('#hoyN').textContent=l.length?l.length+' registros':'';
+  $('#hoyList').innerHTML=l.length?l.map(itemHTML).join(''):'<div class="empty">Todavía no hay ofrendas hoy. Toque “Registrar ofrenda”.</div>';
+  const a=all();
+  const dl=(id,vals)=>{$(id).innerHTML=[...new Set(vals.filter(Boolean))].sort().map(v=>`<option value="${esc(v)}"></option>`).join('')};
+  dl('#dlEvento',a.map(o=>o.evento));dl('#dlMuni',a.map(o=>o.municipio));dl('#dlAldea',a.map(o=>o.aldea));dl('#dlDon',a.map(o=>o.donante));
+  renderHist();renderEsp();
+}
+$('#hoyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editar(b.dataset.edit)});
+$('#histList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editar(b.dataset.edit)});
+
+function renderHist(){
+  const q=$('#qHist').value.trim().toLowerCase();
+  const dias={};for(const o of all()){const r=dias[o.fecha]||(dias[o.fecha]={n:0,q:0,e:0});r.n++;if(o.tipo==='especie')r.e++;else r.q+=+o.monto||0}
+  const ks=Object.keys(dias).sort().reverse();
+  $('#hDias').innerHTML=ks.length?'<thead><tr><th>Día</th><th class="r">Registros</th><th class="r">Especie</th><th class="r">Efectivo + Gary</th></tr></thead><tbody>'+ks.map(k=>`<tr><td>${esc(fmtF(k))}</td><td class="r num">${dias[k].n}</td><td class="r num">${dias[k].e}</td><td class="r num">${Q(dias[k].q)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="lbl">Sin registros.</td></tr></tbody>';
+  const l=all().filter(o=>!q||[titulo(o),o.aldea,o.municipio,o.evento,o.donante].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora)).slice(0,100);
+  $('#histList').innerHTML=l.map(itemHTML).join('');
+}
+$('#qHist').addEventListener('input',renderHist);
+
+/* ---------- especie y ventas en el camino ---------- */
+let eFil='pend',vId=null;const FV=$('#fV');
+$('#eFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eFil=b.dataset.f;$$('#eFil button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderEsp()});
+function renderEsp(){
+  const es=all().filter(o=>o.tipo==='especie');
+  $('#ePend').textContent=nf(es.reduce((a,o)=>a+pend(o),0));$('#eVend').textContent=nf(es.reduce((a,o)=>a+vC(o),0));$('#eIng').textContent=Q0(es.reduce((a,o)=>a+vQ(o),0));
+  const l=es.filter(o=>eFil==='todo'||(eFil==='pend'?pend(o)>0:vC(o)>0)).sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  $('#eList').innerHTML=l.length?l.map(o=>`<div class="item" style="cursor:default"><span class="ic e">ESP</span><span><b>${esc(titulo(o))}</b><small>${esc([o.aldea,o.municipio].filter(Boolean).join(', '))} · ${esc(fmtF(o.fecha))}${vC(o)?' · vendido '+nf(vC(o))+' en '+Q0(vQ(o)):''}</small></span><button class="btn ${pend(o)>0?'corn':''}" style="min-height:40px" data-vender="${esc(o.id)}">${pend(o)>0?'Vender':'Ver'}</button></div>`).join(''):`<div class="empty">${eFil==='pend'?'No hay animales ni productos pendientes de vender.':'Sin registros.'}</div>`;
+}
+$('#eList').addEventListener('click',e=>{const b=e.target.closest('[data-vender]');if(b)abrirVenta(b.dataset.vender)});
+function abrirVenta(id){
+  const o=R[id];if(!o)return;vId=id;FV.reset();
+  $('#vT').textContent='Vender: '+(o.articulo||'especie');
+  $('#vI').textContent=`Recibido: ${nf(o.cantidad)} ${o.medida||''} · ${[o.aldea,o.municipio].filter(Boolean).join(', ')} · Quedan ${nf(pend(o))}`;
+  FV.cant.value=pend(o)||'';$('#vU').textContent='';
+  const h=o.ventas||[];
+  $('#vH').innerHTML=h.length?'<div class="lbl">Ventas anteriores</div>'+h.map(v=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><span>${esc(fmtF(v.fecha))} ${esc(v.hora||'')} · ${nf(v.cant)}${v.comprador?' · '+esc(v.comprador):''}</span><span><b class="num">${Q(v.precio)}</b> <button type="button" class="btn" style="min-height:34px;padding:0 10px" data-qv="${esc(v.id)}" aria-label="Quitar venta">✕</button></span></div>`).join(''):'';
+  $('#dVenta').showModal();
+}
+const uh=()=>{const c=+FV.cant.value,p=+FV.precio.value;$('#vU').textContent=c&&p?'Precio por unidad: '+Q(p/c):''};
+FV.cant.addEventListener('input',uh);FV.precio.addEventListener('input',uh);
+$('#vH').addEventListener('click',e=>{const b=e.target.closest('[data-qv]');if(!b)return;const o=R[vId];o.ventas=(o.ventas||[]).filter(v=>v.id!==b.dataset.qv);o.modificado=new Date().toISOString();save();render();abrirVenta(vId)});
+$('#dVenta').addEventListener('close',()=>{
+  if($('#dVenta').returnValue!=='ok'||!vId)return;const o=R[vId];const cant=+FV.cant.value,precio=+FV.precio.value;
+  if(!o||!cant||cant>pend(o)+1e-9){toast('La cantidad no puede ser mayor a lo que queda');return}
+  o.ventas=[...(o.ventas||[]),{id:'s'+uid(),cant,precio,fecha:hoy(),hora:hora(),comprador:FV.comprador.value.trim(),usuario:cfg.usuario,movil:cfg.movil}];
+  o.modificado=new Date().toISOString();save();render();toast('Venta guardada');
+});
+
+/* ---------- informe del día ---------- */
+$('#iFecha').value=hoy();$('#iFecha').addEventListener('change',renderInforme);
+const delDia=()=>all().filter(o=>o.fecha===$('#iFecha').value||(o.ventas||[]).some(v=>v.fecha===$('#iFecha').value)).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+function renderInforme(){
+  const d=$('#iFecha').value,l=delDia(),nd=l.filter(o=>o.fecha===d),ef=sum(nd,'efectivo'),ga=sum(nd,'gary'),vd=ventasDia(d),vq=vd.reduce((a,v)=>a+(+v.precio||0),0);
+  $('#iResumen').innerHTML=`<span class="lbl">Unidad ${esc(cfg.movil)} · ${esc(cfg.usuario)} · ${esc(fmtF($('#iFecha').value))}</span><div class="big num">${Q(ef+ga+vq)}</div><div class="kg"><div><b class="num">${Q0(ef)}</b><span>Efectivo</span></div><div><b class="num">${Q0(ga)}</b><span>Gary</span></div><div><b class="num">${Q0(vq)}</b><span>${vd.length} ventas especie</span></div></div>`;
+  $('#iTabla').innerHTML=l.length?'<thead><tr><th>Hora</th><th>Ofrenda</th><th>Lugar</th><th class="r">Monto</th></tr></thead><tbody>'+l.map(o=>`<tr><td class="num">${esc(o.hora)}</td><td>${esc(titulo(o))}</td><td>${esc([o.aldea,o.municipio].filter(Boolean).join(', '))}</td><td class="r num">${o.tipo==='especie'?(vC(o)?'vend. '+Q(vQ(o)):'—'):Q(o.monto)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="lbl">No hay registros ese día.</td></tr></tbody>';
+  $('#iMsg').textContent='';
+}
+function armarArchivo(){
+  const l=delDia();if(!l.length){toast('No hay registros ese día');return null}
+  const d=$('#iFecha').value;
+  const data={formato:'radio-ofrendas/1',usuario:cfg.usuario,movil:cfg.movil,fecha:d,generado:new Date().toISOString(),total_registros:l.length,registros:l};
+  const name=`informe_unidad${slug(cfg.movil)}_${d}_${slug(cfg.usuario)}.json`;
+  return {name,blob:new Blob([JSON.stringify(data,null,1)],{type:'application/json'})};
+}
+$('#iDescargar').addEventListener('click',()=>{
+  const f=armarArchivo();if(!f)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  $('#iMsg').textContent='Archivo "'+f.name+'" descargado. Súbalo en la plataforma central.';
+});
+$('#iCompartir').addEventListener('click',async()=>{
+  const f=armarArchivo();if(!f)return;
+  const file=new File([f.blob],f.name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Informe de ofrendas',text:`Informe unidad ${cfg.movil} · ${fmtF($('#iFecha').value)}`});$('#iMsg').textContent='Enviado.'}catch(e){}
+  }else{$('#iMsg').textContent='Este teléfono no permite compartir archivos desde aquí. Use “Descargar informe” y envíe el archivo desde Descargas.'}
+});
+
+showApp();if(cfg.usuario)resetForm();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
