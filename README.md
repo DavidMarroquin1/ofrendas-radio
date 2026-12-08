@@ -25,7 +25,7 @@ config.js          Dirección y llave pública de Supabase
 ### 1. Crear la base de datos en Supabase
 
 1. Cree una cuenta en https://supabase.com y un proyecto nuevo (plan gratuito). Guarde la contraseña de la base de datos.
-2. Abra **SQL Editor → New query**, pegue todo el contenido de `supabase/schema.sql` y presione **Run**.
+2. Abra **SQL Editor → New query**, pegue todo el contenido de `supabase/schema.sql` y presione **Run**. Luego haga lo mismo con `supabase/02_lugares.sql`.
 3. Abra **Authentication → Sign In / Providers** y **desactive “Allow new users to sign up”**. Así solo entran las personas que usted cree.
 4. Abra **Authentication → Users → Add user** y cree el correo y la contraseña de cada persona que va a usar la plataforma. Marque “Auto Confirm User”.
 5. Abra **Project Settings → API** y copie dos datos:
@@ -53,6 +53,13 @@ Abra `config.js` y reemplace los dos valores con los datos del paso anterior. La
 Ábrala una vez con internet. Después funciona sin señal. La primera vez pide el usuario y el número de unidad móvil.
 
 ---
+
+## Departamentos, municipios y aldeas
+
+- Los 22 departamentos y sus 340 municipios vienen fijos en `catalogo.js`. Chimaltenango es el departamento por defecto.
+- Las aldeas, cantones y caseríos se administran en la plataforma, en la pestaña **Lugares**. Se pueden agregar una por una o pegar un listado completo copiado de Excel con 4 columnas: departamento, municipio, lugar y tipo.
+- La app del celular descarga el catálogo cada vez que se abre con internet y lo guarda para usarlo sin señal. También hay un botón en **Historial** para actualizarlo.
+- Si un lugar no está en la lista, la unidad elige **Otro lugar** y lo escribe. En la plataforma aparece en **Lugares → Escritos a mano**, con un botón para agregarlo al catálogo.
 
 ## Respaldos y control de los datos
 

@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ofrendas">
 <title>Ofrendas · Radio Iximche</title>
+<script src="../config.js"></script>
+<script src="../catalogo.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -78,8 +80,11 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 <p class="lbl" style="margin:0">Cada ofrenda que registre este teléfono llevará su usuario y su número de unidad móvil.</p>
 <label>Usuario (su nombre)<input name="usuario" required autocomplete="name" placeholder="Ej. Juan Pérez"></label>
 <label>Número de unidad móvil<input name="movil" required inputmode="numeric" placeholder="Ej. 5"></label>
+<div class="r2"><label>Departamento<select name="depto" id="sDep"></select></label><label>Municipio base<select name="muni" id="sMun"></select></label></div>
 <label>Actividad actual <span class="hint">(se puede cambiar)</span><input name="evento" placeholder="Ej. Radiomaratón diciembre 2026"></label>
 <button class="btn pri full">Empezar</button>
+<p class="lbl lugEstado" style="margin:0"></p>
+<button type="button" class="btn" data-bajar>Descargar lista de aldeas y cantones</button>
 </form>
 </div>
 
@@ -120,9 +125,11 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 <label>Actividad<input name="evento" list="dlEvento"></label>
 </div>
 <div class="r2">
-<label>Municipio<input name="municipio" list="dlMuni" required></label>
-<label>Aldea / lugar<input name="aldea" list="dlAldea"></label>
+<label>Departamento<select name="departamento" id="fDep"></select></label>
+<label>Municipio<select name="municipio" id="fMun" required></select></label>
 </div>
+<label>Aldea / cantón<select name="aldeaSel" id="fAld"></select></label>
+<label id="lOtro" hidden>Nombre del lugar <span class="hint">(no está en la lista)</span><input name="aldeaOtro" placeholder="Aldea, cantón o caserío"></label>
 <label><span id="lDon">Donante <span class="hint">(opcional)</span></span><input name="donante" list="dlDon"></label>
 <div class="only" data-only="gary"><label>Mes que cubre<input type="month" name="mes"></label></div>
 <div class="only on" data-only="efectivo gary"><label>Monto en quetzales<input type="number" name="monto" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
@@ -179,6 +186,7 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 <input type="search" id="qHist" placeholder="Buscar donante, aldea, artículo…" style="margin-bottom:12px">
 <div class="box" style="margin-bottom:12px"><table id="hDias"></table></div>
 <div class="list" id="histList"></div>
+<div class="kpi" style="margin-top:18px"><b>Lista de aldeas y cantones</b><p class="lbl lugEstado" style="margin:4px 0 10px"></p><button type="button" class="btn" data-bajar>Actualizar lista (necesita internet)</button></div>
 <p class="lbl" style="margin-top:18px">Los datos se guardan en este teléfono aunque no haya internet. No borre los datos del navegador hasta haber subido los informes.</p>
 </section>
 </main>
@@ -206,7 +214,7 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 </form></dialog>
 
 <div class="toast" id="toast"></div>
-<datalist id="dlEvento"></datalist><datalist id="dlMuni"></datalist><datalist id="dlAldea"></datalist><datalist id="dlDon"></datalist>
+<datalist id="dlEvento"></datalist><datalist id="dlDon"></datalist>
 <datalist id="dlArt"><option>Gallina</option><option>Gallo</option><option>Pato</option><option>Chompipe / pavo</option><option>Cerdo</option><option>Cabra</option><option>Maíz</option><option>Frijol</option><option>Café</option><option>Huevos</option><option>Verduras</option></datalist>
 <datalist id="dlMed"><option>unidades</option><option>libras</option><option>arrobas</option><option>quintales</option><option>docenas</option><option>costales</option></datalist>
 
@@ -237,6 +245,35 @@ const vC=o=>(o.ventas||[]).reduce((a,v)=>a+(+v.cant||0),0),vQ=o=>(o.ventas||[]).
 const ventasDia=d=>all().flatMap(o=>(o.ventas||[]).filter(v=>v.fecha===d));
 const titulo=o=>o.tipo==='especie'?nf(o.cantidad)+' '+(o.medida&&o.medida!=='unidades'?o.medida+' de ':'')+(o.articulo||'Especie'):(o.donante||(o.tipo==='gary'?'Miembro Gary':'Ofrenda en efectivo'));
 
+/* ---------- lugares: departamento > municipio > aldea ---------- */
+const DEP=window.GT_DEPTOS||{},DEP0=window.GT_DEPTO_DEFAULT||'Chimaltenango',SBC=window.OFRENDAS_CONFIG||{},OTRO='__otro__',KL='ofr-lugares';
+let LUG=[];try{LUG=JSON.parse(localStorage.getItem(KL)||'[]')}catch(e){}
+function optList(sel,vals,cur){const v=[...vals];if(cur&&!v.includes(cur))v.unshift(cur);sel.innerHTML=v.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(cur)sel.value=cur}
+const fillDep=(sel,cur)=>optList(sel,Object.keys(DEP),cur||DEP0);
+const fillMun=(sel,dep,cur)=>optList(sel,DEP[dep]||[],cur);
+const aldeasDe=(dep,mun)=>LUG.filter(l=>l.departamento===dep&&l.municipio===mun).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+function fillAld(dep,mun,cur){
+  const a=aldeasDe(dep,mun),sel=$('#fAld');
+  sel.innerHTML='<option value="">Casco urbano / sin aldea</option>'+a.map(l=>`<option value="${esc(l.nombre)}">${esc(l.nombre)}${l.tipo&&l.tipo!=='Aldea'?' ('+esc(l.tipo)+')':''}</option>`).join('')+`<option value="${OTRO}">Otro lugar (no está en la lista)…</option>`;
+  F.aldeaOtro.value='';
+  if(cur){if(a.some(l=>l.nombre===cur))sel.value=cur;else{sel.value=OTRO;F.aldeaOtro.value=cur}}else sel.value='';
+  $('#lOtro').hidden=sel.value!==OTRO;
+}
+function setLugar(dep,mun,ald){fillDep($('#fDep'),dep);fillMun($('#fMun'),$('#fDep').value,mun);fillAld($('#fDep').value,$('#fMun').value,ald)}
+function estadoLug(){let t='';try{t=localStorage.getItem(KL+'-t')||''}catch(e){}const s=LUG.length?`${LUG.length} aldeas y cantones guardados en el teléfono${t?' · actualizado '+new Date(t).toLocaleDateString('es-GT'):''}.`:'Todavía no se ha descargado la lista de aldeas y cantones.';$$('.lugEstado').forEach(e=>e.textContent=s)}
+async function bajarLugares(manual){
+  if(!SBC.supabaseUrl||/TU-PROYECTO/.test(SBC.supabaseUrl)){if(manual)toast('Falta configurar la conexión (config.js)');return}
+  try{
+    let out=[],from=0;
+    for(;;){const r=await fetch(SBC.supabaseUrl+'/rest/v1/lugares?select=departamento,municipio,nombre,tipo&activo=eq.true&order=id',{headers:{apikey:SBC.supabaseAnonKey,Authorization:'Bearer '+SBC.supabaseAnonKey,'Range-Unit':'items',Range:from+'-'+(from+999)}});
+      if(!r.ok)throw new Error(r.status);const d=await r.json();out=out.concat(d);if(d.length<1000)break;from+=1000}
+    LUG=out;try{localStorage.setItem(KL,JSON.stringify(LUG));localStorage.setItem(KL+'-t',new Date().toISOString())}catch(e){}
+    estadoLug();if(!$('#v-registrar').classList.contains('on'))setLugar($('#fDep').value,$('#fMun').value,'');
+    if(manual)toast('Lista actualizada: '+LUG.length+' lugares');
+  }catch(e){if(manual)toast('No se pudo descargar la lista. Revise el internet.')}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-bajar]'))bajarLugares(true)});
+
 /* ---------- configuración ---------- */
 function showApp(){
   const ok=cfg.usuario&&cfg.movil;
@@ -245,11 +282,14 @@ function showApp(){
 }
 $('#fSetup').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  cfg={usuario:f.usuario.value.trim(),movil:f.movil.value.trim(),evento:f.evento.value.trim()};
+  cfg={usuario:f.usuario.value.trim(),movil:f.movil.value.trim(),evento:f.evento.value.trim(),depto:f.depto.value,muni:f.muni.value};
   try{localStorage.setItem(KC,JSON.stringify(cfg))}catch(_){}
-  showApp();resetForm();
+  setLugar(cfg.depto,cfg.muni,'');showApp();resetForm();
 });
-$('#btnCfg').addEventListener('click',()=>{const f=$('#fSetup');f.usuario.value=cfg.usuario||'';f.movil.value=cfg.movil||'';f.evento.value=cfg.evento||'';$('#setup').hidden=false;$('#app').hidden=true});
+$('#btnCfg').addEventListener('click',()=>{const f=$('#fSetup');f.usuario.value=cfg.usuario||'';f.movil.value=cfg.movil||'';f.evento.value=cfg.evento||'';fillDep($('#sDep'),cfg.depto);fillMun($('#sMun'),$('#sDep').value,cfg.muni);$('#setup').hidden=false;$('#app').hidden=true});
+
+fillDep($('#sDep'),cfg.depto);fillMun($('#sMun'),$('#sDep').value,cfg.muni);
+$('#sDep').addEventListener('change',()=>fillMun($('#sMun'),$('#sDep').value));
 
 /* ---------- navegación ---------- */
 let editId=null;
@@ -272,21 +312,27 @@ function setTipo(t){
   if(t==='gary'&&!F.mes.value)F.mes.value=hoy().slice(0,7);
 }
 $('#fTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTipo(b.dataset.t)});
+$('#fDep').addEventListener('change',()=>{fillMun($('#fMun'),$('#fDep').value);fillAld($('#fDep').value,$('#fMun').value)});
+$('#fMun').addEventListener('change',()=>fillAld($('#fDep').value,$('#fMun').value));
+$('#fAld').addEventListener('change',()=>{$('#lOtro').hidden=$('#fAld').value!==OTRO;if(!$('#lOtro').hidden)F.aldeaOtro.focus()});
+const aldeaActual=()=>$('#fAld').value===OTRO?F.aldeaOtro.value.trim():$('#fAld').value;
 function resetForm(){
-  const keep={municipio:F.municipio.value,aldea:F.aldea.value};
-  F.reset();F.fecha.value=hoy();F.evento.value=cfg.evento||'';F.municipio.value=keep.municipio;F.aldea.value=keep.aldea;
+  const keep={dep:$('#fDep').value||cfg.depto,mun:$('#fMun').value||cfg.muni,ald:aldeaActual()};
+  F.reset();F.fecha.value=hoy();F.evento.value=cfg.evento||'';setLugar(keep.dep,keep.mun,keep.ald);
   F.cantidad.value=1;F.medida.value='unidades';$('#fTitle').textContent='Registrar ofrenda';$('#fDel').style.display='none';setTipo(tipo);
 }
 function editar(id){
   const o=R[id];if(!o)return;editId=id;go('registrar');F.reset();setTipo(o.tipo);
-  for(const k of ['fecha','evento','municipio','aldea','donante','monto','cat','articulo','cantidad','medida','nota','mes'])if(F[k])F[k].value=o[k]??'';
+  setLugar(o.departamento||DEP0,o.municipio,o.aldea);
+  for(const k of ['fecha','evento','donante','monto','cat','articulo','cantidad','medida','nota','mes'])if(F[k])F[k].value=o[k]??'';
   $('#fTitle').textContent='Editar registro';$('#fDel').style.display='';
 }
 F.addEventListener('submit',e=>{
   e.preventDefault();const g=k=>(F[k].value||'').trim();
   const prev=editId&&R[editId];
-  const o={id:editId||uid(),tipo,fecha:g('fecha'),hora:prev?.hora||hora(),evento:g('evento'),municipio:g('municipio'),aldea:g('aldea'),donante:g('donante'),nota:g('nota'),
+  const o={id:editId||uid(),tipo,fecha:g('fecha'),hora:prev?.hora||hora(),evento:g('evento'),departamento:$('#fDep').value,municipio:$('#fMun').value,aldea:aldeaActual(),lugar_nuevo:$('#fAld').value===OTRO,donante:g('donante'),nota:g('nota'),
     usuario:prev?.usuario||cfg.usuario,movil:prev?.movil||cfg.movil,creado:prev?.creado||new Date().toISOString(),modificado:new Date().toISOString()};
+  if(o.lugar_nuevo&&!o.aldea)return toast('Escriba el nombre del lugar');
   if(tipo==='especie'){Object.assign(o,{cat:g('cat'),articulo:g('articulo')||'Especie',cantidad:+g('cantidad')||0,medida:g('medida')||'unidades'});if(!o.cantidad)return toast('Escriba la cantidad');if(prev?.ventas?.length){o.ventas=prev.ventas;if(o.cantidad<vC(o))return toast('Ya se vendieron '+nf(vC(o))+'; la cantidad no puede ser menor')}}
   else{o.monto=+g('monto')||0;if(!o.monto)return toast('Escriba el monto');if(tipo==='gary')o.mes=g('mes')}
   R[o.id]=o;save();toast(prev?'Cambios guardados':'Ofrenda guardada');editId=null;resetForm();render();if(prev)go('hoy');
@@ -311,7 +357,7 @@ function render(){
   $('#hoyList').innerHTML=l.length?l.map(itemHTML).join(''):'<div class="empty">Todavía no hay ofrendas hoy. Toque “Registrar ofrenda”.</div>';
   const a=all();
   const dl=(id,vals)=>{$(id).innerHTML=[...new Set(vals.filter(Boolean))].sort().map(v=>`<option value="${esc(v)}"></option>`).join('')};
-  dl('#dlEvento',a.map(o=>o.evento));dl('#dlMuni',a.map(o=>o.municipio));dl('#dlAldea',a.map(o=>o.aldea));dl('#dlDon',a.map(o=>o.donante));
+  dl('#dlEvento',a.map(o=>o.evento));dl('#dlDon',a.map(o=>o.donante));
   renderHist();renderEsp();
 }
 $('#hoyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editar(b.dataset.edit)});
@@ -386,7 +432,8 @@ $('#iCompartir').addEventListener('click',async()=>{
   }else{$('#iMsg').textContent='Este teléfono no permite compartir archivos desde aquí. Use “Descargar informe” y envíe el archivo desde Descargas.'}
 });
 
-showApp();if(cfg.usuario)resetForm();
+estadoLug();showApp();resetForm();
+if(navigator.onLine)bajarLugares(false);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
