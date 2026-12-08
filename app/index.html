@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ofrendas">
 <title>Ofrendas · Radio Iximche</title>
+<script src="../vendor/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="../catalogo.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -124,13 +125,17 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 <label>Fecha<input type="date" name="fecha" required></label>
 <label>Actividad<input name="evento" list="dlEvento"></label>
 </div>
+<div class="only" data-only="gary">
+<label>Hermano del Grupo Gary<input id="gSel" list="dlGary" placeholder="Escriba nombre o código" autocomplete="off"></label>
+<p class="lbl" id="gInfo" style="margin:-6px 0 0"></p>
+</div>
 <div class="r2">
 <label>Departamento<select name="departamento" id="fDep"></select></label>
 <label>Municipio<select name="municipio" id="fMun" required></select></label>
 </div>
 <label>Aldea / cantón<select name="aldeaSel" id="fAld"></select></label>
 <label id="lOtro" hidden>Nombre del lugar <span class="hint">(no está en la lista)</span><input name="aldeaOtro" placeholder="Aldea, cantón o caserío"></label>
-<label><span id="lDon">Donante <span class="hint">(opcional)</span></span><input name="donante" list="dlDon"></label>
+<label id="wDon">Donante <span class="hint">(opcional)</span><input name="donante" list="dlDon"></label>
 <div class="only" data-only="gary"><label>Mes que cubre<input type="month" name="mes"></label></div>
 <div class="only on" data-only="efectivo gary"><label>Monto en quetzales<input type="number" name="monto" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
 <div class="only" data-only="especie">
@@ -186,7 +191,13 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 <input type="search" id="qHist" placeholder="Buscar donante, aldea, artículo…" style="margin-bottom:12px">
 <div class="box" style="margin-bottom:12px"><table id="hDias"></table></div>
 <div class="list" id="histList"></div>
-<div class="kpi" style="margin-top:18px"><b>Lista de aldeas y cantones</b><p class="lbl lugEstado" style="margin:4px 0 10px"></p><button type="button" class="btn" data-bajar>Actualizar lista (necesita internet)</button></div>
+<div class="kpi" style="margin-top:18px"><b>Cuenta de la unidad</b>
+<p class="lbl" style="margin:4px 0 10px">Para bajar la lista de hermanos del Grupo Gary. Use el correo y la contraseña que le dio el administrador. Solo se hace una vez y necesita internet.</p>
+<div id="uLogin" style="display:grid;gap:10px"><input id="uEmail" type="email" placeholder="Correo de la unidad" autocomplete="username"><input id="uPass" type="password" placeholder="Contraseña" autocomplete="current-password"><button type="button" class="btn pri" id="uEntrar">Iniciar sesión</button></div>
+<p class="lbl garyEstado" style="margin:10px 0"></p>
+<div id="uSesion" hidden style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" data-bajarg>Actualizar lista de hermanos</button><button type="button" class="btn" id="uSalir">Cerrar sesión</button></div>
+</div>
+<div class="kpi" style="margin-top:12px"><b>Lista de aldeas y cantones</b><p class="lbl lugEstado" style="margin:4px 0 10px"></p><button type="button" class="btn" data-bajar>Actualizar lista (necesita internet)</button></div>
 <p class="lbl" style="margin-top:18px">Los datos se guardan en este teléfono aunque no haya internet. No borre los datos del navegador hasta haber subido los informes.</p>
 </section>
 </main>
@@ -214,7 +225,7 @@ dialog::backdrop{background:rgba(20,12,8,.55)}dialog form{display:grid;gap:12px}
 </form></dialog>
 
 <div class="toast" id="toast"></div>
-<datalist id="dlEvento"></datalist><datalist id="dlDon"></datalist>
+<datalist id="dlEvento"></datalist><datalist id="dlDon"></datalist><datalist id="dlGary"></datalist>
 <datalist id="dlArt"><option>Gallina</option><option>Gallo</option><option>Pato</option><option>Chompipe / pavo</option><option>Cerdo</option><option>Cabra</option><option>Maíz</option><option>Frijol</option><option>Café</option><option>Huevos</option><option>Verduras</option></datalist>
 <datalist id="dlMed"><option>unidades</option><option>libras</option><option>arrobas</option><option>quintales</option><option>docenas</option><option>costales</option></datalist>
 
@@ -274,6 +285,42 @@ async function bajarLugares(manual){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-bajar]'))bajarLugares(true)});
 
+/* ---------- Grupo Gary: cuenta de la unidad y lista de hermanos ---------- */
+const KG='ofr-gary';let GARY=[],sbA=null,uMail='';
+try{GARY=JSON.parse(localStorage.getItem(KG)||'[]')}catch(e){}
+try{if(window.supabase&&SBC.supabaseUrl&&!/TU-PROYECTO/.test(SBC.supabaseUrl))sbA=window.supabase.createClient(SBC.supabaseUrl,SBC.supabaseAnonKey,{auth:{storageKey:'ofr-auth'}})}catch(e){}
+const gLabel=m=>(m.codigo?m.codigo+' · ':'')+m.nombre+(m.aldea||m.municipio?' — '+(m.aldea||m.municipio):'');
+function fillGary(){$('#dlGary').innerHTML=GARY.map(m=>`<option value="${esc(gLabel(m))}"></option>`).join('')}
+function estadoGary(){
+  let t='';try{t=localStorage.getItem(KG+'-t')||''}catch(e){}
+  const s=(uMail?'Sesión: '+uMail+'. ':'Sin sesión. ')+(GARY.length?`${GARY.length} hermanos guardados en el teléfono${t?' · actualizado '+new Date(t).toLocaleDateString('es-GT'):''}.`:'Todavía no se ha descargado la lista de hermanos.');
+  $$('.garyEstado').forEach(e=>e.textContent=s);$('#uLogin').hidden=!!uMail;$('#uSesion').hidden=!uMail;
+}
+async function revisarSesion(){if(!sbA)return;try{const{data}=await sbA.auth.getSession();uMail=data.session?.user?.email||''}catch(e){}estadoGary()}
+async function bajarGary(manual){
+  if(!sbA){if(manual)toast('Falta configurar la conexión (config.js)');return}
+  await revisarSesion();if(!uMail){if(manual)toast('Primero inicie sesión con la cuenta de la unidad');return}
+  try{const{data,error}=await sbA.from('gary_miembros').select('id,codigo,nombre,departamento,municipio,aldea,cuota').eq('activo',true).order('nombre').range(0,9999);if(error)throw error;
+    GARY=data||[];try{localStorage.setItem(KG,JSON.stringify(GARY));localStorage.setItem(KG+'-t',new Date().toISOString())}catch(e){}
+    fillGary();estadoGary();if(manual)toast('Lista de hermanos actualizada: '+GARY.length);
+  }catch(e){if(manual)toast('No se pudo descargar la lista de hermanos. Revise el internet.')}
+}
+$('#uEntrar').addEventListener('click',async()=>{
+  const em=$('#uEmail').value.trim(),pw=$('#uPass').value;if(!sbA)return toast('Falta configurar la conexión (config.js)');if(!em||!pw)return toast('Escriba correo y contraseña');
+  $('#uEntrar').disabled=true;try{const{error}=await sbA.auth.signInWithPassword({email:em,password:pw});if(error){toast(/fetch|network/i.test(error.message)?'Sin internet':'Correo o contraseña incorrectos');return}
+    $('#uPass').value='';await bajarGary(true)}finally{$('#uEntrar').disabled=false}
+});
+$('#uSalir').addEventListener('click',async()=>{try{await sbA.auth.signOut()}catch(e){}uMail='';estadoGary()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-bajarg]'))bajarGary(true)});
+let gSel=null;
+function pickGary(){
+  const v=$('#gSel').value.trim();gSel=GARY.find(m=>gLabel(m)===v)||GARY.find(m=>m.codigo&&norm(m.codigo)===norm(v))||null;
+  if(gSel){$('#gSel').value=gLabel(gSel);setLugar(gSel.departamento||DEP0,gSel.municipio||cfg.muni,gSel.aldea||'');if(gSel.cuota&&!F.monto.value)F.monto.value=gSel.cuota;$('#gInfo').textContent='Hermano registrado'+(gSel.cuota?' · cuota mensual '+Q(gSel.cuota):'')+'.'}
+  else $('#gInfo').textContent=v?'Nombre nuevo: no está en la lista. Se enviará así y en la plataforma se registra como hermano.':(GARY.length?'':'No hay lista de hermanos en el teléfono: escriba el nombre completo (vea Historial → Cuenta de la unidad).');
+}
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+$('#gSel').addEventListener('change',pickGary);
+
 /* ---------- configuración ---------- */
 function showApp(){
   const ok=cfg.usuario&&cfg.movil;
@@ -307,9 +354,8 @@ const F=$('#fOf');let tipo='efectivo';
 function setTipo(t){
   tipo=t;$$('#fTipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
   $$('#fOf .only').forEach(d=>d.classList.toggle('on',d.dataset.only.split(' ').includes(t)));
-  $('#lDon').innerHTML=t==='gary'?'Nombre del miembro del Grupo Gary':'Donante <span class="hint">(opcional)</span>';
-  F.donante.required=t==='gary';
-  if(t==='gary'&&!F.mes.value)F.mes.value=hoy().slice(0,7);
+  $('#wDon').hidden=t==='gary';
+  if(t==='gary'){if(!F.mes.value)F.mes.value=hoy().slice(0,7);pickGary()}
 }
 $('#fTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTipo(b.dataset.t)});
 $('#fDep').addEventListener('change',()=>{fillMun($('#fMun'),$('#fDep').value);fillAld($('#fDep').value,$('#fMun').value)});
@@ -318,12 +364,13 @@ $('#fAld').addEventListener('change',()=>{$('#lOtro').hidden=$('#fAld').value!==
 const aldeaActual=()=>$('#fAld').value===OTRO?F.aldeaOtro.value.trim():$('#fAld').value;
 function resetForm(){
   const keep={dep:$('#fDep').value||cfg.depto,mun:$('#fMun').value||cfg.muni,ald:aldeaActual()};
-  F.reset();F.fecha.value=hoy();F.evento.value=cfg.evento||'';setLugar(keep.dep,keep.mun,keep.ald);
+  F.reset();$('#gSel').value='';gSel=null;F.fecha.value=hoy();F.evento.value=cfg.evento||'';setLugar(keep.dep,keep.mun,keep.ald);
   F.cantidad.value=1;F.medida.value='unidades';$('#fTitle').textContent='Registrar ofrenda';$('#fDel').style.display='none';setTipo(tipo);
 }
 function editar(id){
   const o=R[id];if(!o)return;editId=id;go('registrar');F.reset();setTipo(o.tipo);
   setLugar(o.departamento||DEP0,o.municipio,o.aldea);
+  if(o.tipo==='gary'){const m=GARY.find(x=>String(x.id)===String(o.miembro_id));$('#gSel').value=m?gLabel(m):(o.donante||'');gSel=m||null;$('#gInfo').textContent=''}
   for(const k of ['fecha','evento','donante','monto','cat','articulo','cantidad','medida','nota','mes'])if(F[k])F[k].value=o[k]??'';
   $('#fTitle').textContent='Editar registro';$('#fDel').style.display='';
 }
@@ -334,7 +381,7 @@ F.addEventListener('submit',e=>{
     usuario:prev?.usuario||cfg.usuario,movil:prev?.movil||cfg.movil,creado:prev?.creado||new Date().toISOString(),modificado:new Date().toISOString()};
   if(o.lugar_nuevo&&!o.aldea)return toast('Escriba el nombre del lugar');
   if(tipo==='especie'){Object.assign(o,{cat:g('cat'),articulo:g('articulo')||'Especie',cantidad:+g('cantidad')||0,medida:g('medida')||'unidades'});if(!o.cantidad)return toast('Escriba la cantidad');if(prev?.ventas?.length){o.ventas=prev.ventas;if(o.cantidad<vC(o))return toast('Ya se vendieron '+nf(vC(o))+'; la cantidad no puede ser menor')}}
-  else{o.monto=+g('monto')||0;if(!o.monto)return toast('Escriba el monto');if(tipo==='gary')o.mes=g('mes')}
+  else{o.monto=+g('monto')||0;if(!o.monto)return toast('Escriba el monto');if(tipo==='gary'){o.mes=g('mes');pickGary();const v=$('#gSel').value.trim();if(!v)return toast('Elija o escriba el hermano');o.miembro_id=gSel?gSel.id:null;o.donante=gSel?gSel.nombre:v;o.gary_nuevo=!gSel;o.codigo_hermano=gSel?.codigo||''}}
   R[o.id]=o;save();toast(prev?'Cambios guardados':'Ofrenda guardada');editId=null;resetForm();render();if(prev)go('hoy');
 });
 $('#fCancel').addEventListener('click',()=>{editId=null;go('hoy')});
@@ -432,8 +479,8 @@ $('#iCompartir').addEventListener('click',async()=>{
   }else{$('#iMsg').textContent='Este teléfono no permite compartir archivos desde aquí. Use “Descargar informe” y envíe el archivo desde Descargas.'}
 });
 
-estadoLug();showApp();resetForm();
-if(navigator.onLine)bajarLugares(false);
+fillGary();estadoLug();showApp();resetForm();revisarSesion();
+if(navigator.onLine){bajarLugares(false);bajarGary(false)}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

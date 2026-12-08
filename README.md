@@ -25,7 +25,7 @@ config.js          Dirección y llave pública de Supabase
 ### 1. Crear la base de datos en Supabase
 
 1. Cree una cuenta en https://supabase.com y un proyecto nuevo (plan gratuito). Guarde la contraseña de la base de datos.
-2. Abra **SQL Editor → New query**, pegue todo el contenido de `supabase/schema.sql` y presione **Run**. Luego haga lo mismo con `supabase/02_lugares.sql`.
+2. Abra **SQL Editor → New query**, pegue todo el contenido de `supabase/schema.sql` y presione **Run**. Luego haga lo mismo con `supabase/02_lugares.sql` y con `supabase/03_gary.sql`, en ese orden.
 3. Abra **Authentication → Sign In / Providers** y **desactive “Allow new users to sign up”**. Así solo entran las personas que usted cree.
 4. Abra **Authentication → Users → Add user** y cree el correo y la contraseña de cada persona que va a usar la plataforma. Marque “Auto Confirm User”.
 5. Abra **Project Settings → API** y copie dos datos:
@@ -60,6 +60,14 @@ Abra `config.js` y reemplace los dos valores con los datos del paso anterior. La
 - Las aldeas, cantones y caseríos se administran en la plataforma, en la pestaña **Lugares**. Se pueden agregar una por una o pegar un listado completo copiado de Excel con 4 columnas: departamento, municipio, lugar y tipo.
 - La app del celular descarga el catálogo cada vez que se abre con internet y lo guarda para usarlo sin señal. También hay un botón en **Historial** para actualizarlo.
 - Si un lugar no está en la lista, la unidad elige **Otro lugar** y lo escribe. En la plataforma aparece en **Lugares → Escritos a mano**, con un botón para agregarlo al catálogo.
+
+## Hermanos del Grupo Gary
+
+- Se registran en la plataforma, en la pestaña **Grupo Gary**: código, nombre, teléfono, lugar, cuota mensual y si está activo. Se pueden agregar uno por uno o pegar un listado copiado de Excel.
+- Para cada mes se ve quién ya dio y quién está pendiente, cuántos meses ha aportado cada hermano y su total.
+- La lista de hermanos tiene datos personales, así que solo la puede ver quien inicia sesión. Cree en Supabase (**Authentication → Users**) una cuenta para cada unidad móvil.
+- En la app, la unidad inicia sesión una sola vez en **Historial → Cuenta de la unidad**. Después baja la lista y la usa sin internet. Al elegir al hermano se llenan solos su lugar y su cuota.
+- Si un hermano no está en la lista, la unidad escribe el nombre. En la plataforma aparece en **Nombres nuevos**, donde se registra como hermano o se asigna a uno que ya existe.
 
 ## Respaldos y control de los datos
 

@@ -167,14 +167,29 @@ td.r,th.r{text-align:right}
 
 <!-- GARY -->
 <section class="view" id="v-gary">
-<h2 style="font-size:24px">Grupo Gary</h2>
-<p class="lbl">Quién dio su ofrenda en el mes elegido. “Pendiente” son miembros que han dado en otros meses y aún no en este.</p>
-<div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0">
-<label class="lbl" style="display:grid;gap:4px">Mes<input type="month" id="gMes" class="inp"></label>
-<div class="kg" style="flex:1;grid-template-columns:repeat(3,minmax(0,1fr))">
-<div><b class="num" id="gPag">0</b><span>Ya dieron</span></div><div><b class="num" id="gPen">0</b><span>Pendientes</span></div><div><b class="num" id="gTot">Q0</b><span>Recibido en el mes</span></div>
-</div></div>
-<div class="tb"><table class="stack" id="gary"></table></div>
+<div class="sec" style="margin-top:0"><h2 style="font-size:24px">Hermanos del Grupo Gary</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn corn" id="gNuevo">+ Nuevo hermano</button><button class="btn" id="gCsv">Descargar lista (CSV)</button></div></div>
+<div class="kg" style="margin-bottom:12px">
+<div><b class="num" id="gAct">0</b><span>Hermanos activos</span></div>
+<div><b class="num" id="gPag">0</b><span>Ya dieron este mes</span></div>
+<div><b class="num" id="gPen">0</b><span>Pendientes</span></div>
+<div><b class="num" id="gTot">Q0</b><span>Recibido en el mes</span></div>
+</div>
+<div class="filters" style="grid-template-columns:minmax(0,160px) minmax(0,1fr) minmax(0,200px)">
+<label>Mes<input type="month" id="gMes" class="inp"></label>
+<label>Buscar<input type="search" id="gBus" class="inp" placeholder="Nombre, código, aldea, teléfono…"></label>
+<label>Mostrar<select id="gFil" class="inp"><option value="">Todos los activos</option><option value="pend">Pendientes del mes</option><option value="dio">Ya dieron</option><option value="baja">Dados de baja</option></select></label>
+</div>
+<div class="tb scroll"><table class="stack" id="gary"></table></div>
+
+<div class="sec"><h2>Nombres nuevos que llegaron de las unidades</h2></div>
+<p class="lbl" style="margin-top:0">Ofrendas del Grupo Gary con un nombre que no está registrado. Regístrelo como hermano nuevo o asígnelo a uno que ya existe.</p>
+<div class="tb"><table class="stack" id="gNuevos"></table></div>
+
+<div class="sec"><h2>Cargar listado de hermanos</h2></div>
+<p class="lbl" style="margin-top:0;max-width:760px">Pegue desde Excel 7 columnas en este orden: <b>código, nombre, teléfono, departamento, municipio, aldea, cuota mensual</b>. Si el código ya existe, se actualizan sus datos. El código puede ir vacío y se asigna solo.</p>
+<textarea id="gTxt" class="inp" rows="6" style="font-family:ui-monospace,monospace;font-size:14px" placeholder="G-0001&#9;Nombre Apellido&#9;5555-5555&#9;Chimaltenango&#9;Tecpán Guatemala&#9;Aldea&#9;50"></textarea>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="gCargar" type="button">Cargar listado</button><span class="lbl" id="gMsg"></span></div>
 </section>
 
 <!-- REGISTROS -->
@@ -234,6 +249,18 @@ dialog label{display:grid;gap:5px;font-size:14px;font-weight:600}
 <div id="vH"></div>
 <div style="display:flex;gap:10px"><button class="btn pri" style="flex:1" value="ok">Guardar venta</button><button class="btn" value="cancel" formnovalidate>Cerrar</button></div>
 </form></dialog>
+<dialog id="dMiembro"><form method="dialog" id="fM">
+<h3 id="mT">Hermano del Grupo Gary</h3>
+<div class="r2"><label>Código<input class="inp" name="codigo" placeholder="Automático"></label><label>Cuota mensual (Q)<input class="inp" name="cuota" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+<label>Nombre completo<input class="inp" name="nombre" required></label>
+<div class="r2"><label>Teléfono<input class="inp" name="telefono" type="tel" inputmode="tel"></label><label>Fecha de ingreso<input class="inp" name="fecha_ingreso" type="date"></label></div>
+<div class="r2"><label>Departamento<select class="inp" name="departamento" id="mDep"></select></label><label>Municipio<select class="inp" name="municipio" id="mMun"></select></label></div>
+<label>Aldea / cantón<input class="inp" name="aldea" list="dlMAld"></label><datalist id="dlMAld"></datalist>
+<label>Notas<input class="inp" name="notas"></label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="activo" style="width:20px;height:20px"> Activo en el Grupo Gary</label>
+<div id="mHist"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" style="flex:1" value="ok">Guardar</button><button class="btn" value="cancel" formnovalidate>Cerrar</button></div>
+</form></dialog>
 <dialog id="dConf"><form method="dialog"><h3 id="cT">¿Eliminar?</h3><p class="lbl" style="margin:0">No se puede deshacer.</p>
 <div style="display:flex;gap:10px"><button class="btn pri" value="ok" style="flex:1">Sí, eliminar</button><button class="btn" value="cancel">Cancelar</button></div></form></dialog>
 <div class="toast" id="toast"></div>
@@ -254,14 +281,14 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLow
 
 /* ---------- datos: Supabase ---------- */
 const DEP=window.GT_DEPTOS||{},DEP0=window.GT_DEPTO_DEFAULT||'Chimaltenango';
-const S={registros:{},ventas:{},cargas:{},lugares:{}};
-const KEYS={registros:'id',ventas:'id',cargas:'archivo',lugares:'id'};
+const S={registros:{},ventas:{},cargas:{},lugares:{},gary_miembros:{}};
+const KEYS={registros:'id',ventas:'id',cargas:'archivo',lugares:'id',gary_miembros:'id'};
 let mode='cargando',vIdx={},sb=null,email='';
 function setSync(t){$('#sync').textContent=t}
 async function fetchAll(t){let out=[],from=0;for(;;){const{data,error}=await sb.from(t).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 async function cargar(){
   setSync('Cargando datos…');
-  try{for(const t of Object.keys(S)){let rows;try{rows=await fetchAll(t)}catch(e){if(t==='lugares'){rows=[];setTimeout(()=>toast('Falta correr supabase/02_lugares.sql para el catálogo de lugares'),500)}else throw e}const o={};for(const r of rows)o[r[KEYS[t]]]=r;S[t]=o}
+  try{for(const t of Object.keys(S)){let rows;try{rows=await fetchAll(t)}catch(e){if(t==='lugares'||t==='gary_miembros'){rows=[];setTimeout(()=>toast('Falta correr en Supabase el archivo '+(t==='lugares'?'02_lugares.sql':'03_gary.sql')),500)}else throw e}const o={};for(const r of rows)o[r[KEYS[t]]]=r;S[t]=o}
     mode='db';const d=new Date();setSync(email+' · actualizado '+pad(d.getHours())+':'+pad(d.getMinutes()));render()}
   catch(e){setSync('Error al cargar: '+(e.message||e))}
 }
@@ -348,7 +375,7 @@ async function subir(files){
     let data;try{data=JSON.parse(await f.text())}catch(e){line.textContent='✕ '+f.name+': no es un informe válido.';continue}
     if(!data||data.formato!=='radio-ofrendas/1'||!Array.isArray(data.registros)){line.textContent='✕ '+f.name+': no viene de la app de ofrendas.';continue}
     const list=data.registros.filter(r=>r&&r.id);let nuevos=0,act=0;
-    const rows=list.map(r=>{const id=String(r.id);S.registros[id]?act++:nuevos++;return{id,tipo:['efectivo','especie','gary'].includes(r.tipo)?r.tipo:'efectivo',fecha:r.fecha||null,hora:String(r.hora||''),evento:String(r.evento||''),departamento:String(r.departamento||''),lugar_nuevo:!!r.lugar_nuevo,municipio:String(r.municipio||''),aldea:String(r.aldea||''),donante:String(r.donante||''),nota:String(r.nota||''),
+    const rows=list.map(r=>{const id=String(r.id);S.registros[id]?act++:nuevos++;return{id,tipo:['efectivo','especie','gary'].includes(r.tipo)?r.tipo:'efectivo',fecha:r.fecha||null,hora:String(r.hora||''),evento:String(r.evento||''),departamento:String(r.departamento||''),lugar_nuevo:!!r.lugar_nuevo,miembro_id:r.miembro_id?+r.miembro_id:null,gary_nuevo:!!r.gary_nuevo,municipio:String(r.municipio||''),aldea:String(r.aldea||''),donante:String(r.donante||''),nota:String(r.nota||''),
       usuario:String(r.usuario||data.usuario||''),movil:String(r.movil||data.movil||''),monto:+r.monto||0,mes:String(r.mes||''),cat:String(r.cat||''),articulo:String(r.articulo||''),cantidad:+r.cantidad||0,medida:String(r.medida||''),creado:r.creado||null,archivo:f.name}});
     const vrows=list.flatMap(r=>(Array.isArray(r.ventas)?r.ventas:[]).filter(v=>v&&v.id&&+v.cant>0).map(v=>({id:String(v.id),reg:String(r.id),cant:+v.cant,precio:+v.precio||0,fecha:v.fecha||null,hora:String(v.hora||''),comprador:String(v.comprador||''),usuario:String(v.usuario||r.usuario||''),movil:String(v.movil||r.movil||''),origen:'app'})));
     try{
@@ -394,16 +421,87 @@ $('#dVenta').addEventListener('close',async()=>{
   render();
 });
 
-/* ---------- Gary ---------- */
-$('#gMes').value=hoy().slice(0,7);$('#gMes').addEventListener('change',render);
-function renderGary(){
-  const mes=$('#gMes').value;const gs=regs().filter(o=>o.tipo==='gary');const m={};
-  for(const o of gs){const k=norm(o.donante)||'(sin nombre)';const r=m[k]||(m[k]={n:o.donante||'(sin nombre)',lug:lugar(o),mes:0,tot:0,meses:new Set(),ult:''});
-    const om=o.mes||(o.fecha||'').slice(0,7);r.tot+=+o.monto||0;r.meses.add(om);if(om===mes)r.mes+=+o.monto||0;if(om>r.ult)r.ult=om}
-  const l=Object.values(m).sort((a,b)=>(a.mes>0)-(b.mes>0)||a.n.localeCompare(b.n));
-  $('#gPag').textContent=l.filter(r=>r.mes>0).length;$('#gPen').textContent=l.filter(r=>!r.mes).length;$('#gTot').textContent=Q0(l.reduce((a,r)=>a+r.mes,0));
-  $('#gary').innerHTML=l.length?'<thead><tr><th>Miembro</th><th>Lugar</th><th>Este mes</th><th class="r">Meses que ha dado</th><th class="r">Total aportado</th></tr></thead><tbody>'+l.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${esc(r.lug)}</td><td>${r.mes?`<span class="tag ok num">Dio ${Q0(r.mes)}</span>`:'<span class="tag pend">Pendiente</span>'}</td><td class="r num">${r.meses.size}</td><td class="r num">${Q(r.tot)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="lbl">Aún no hay ofrendas del Grupo Gary.</td></tr></tbody>';
+/* ---------- Grupo Gary: hermanos ---------- */
+$('#gMes').value=hoy().slice(0,7);['#gMes','#gFil'].forEach(x=>$(x).addEventListener('change',render));$('#gBus').addEventListener('input',render);
+const mbs=()=>Object.values(S.gary_miembros);
+const mesDe=o=>o.mes||(o.fecha||'').slice(0,7);
+function garyIdx(){ // aportes por hermano: por miembro_id o, si no trae, por nombre igual
+  const byN={};for(const m of mbs())byN[norm(m.nombre)]=m;
+  const ap={},sueltos={};
+  for(const o of regs().filter(o=>o.tipo==='gary')){
+    const m=(o.miembro_id&&S.gary_miembros[o.miembro_id])||byN[norm(o.donante)];
+    if(m){(ap[m.id]=ap[m.id]||[]).push(o)}else{const k=norm(o.donante)||'(sin nombre)';const r=sueltos[k]||(sueltos[k]={n:o.donante||'(sin nombre)',o,regs:[],tot:0});r.regs.push(o);r.tot+=+o.monto||0}
+  }
+  return{ap,sueltos:Object.values(sueltos)};
 }
+let GI={ap:{},sueltos:[]};
+function renderGary(){
+  GI=garyIdx();const mes=$('#gMes').value,q=norm($('#gBus').value),fil=$('#gFil').value;
+  const row=m=>{const a=GI.ap[m.id]||[];const dm=a.filter(o=>mesDe(o)===mes).reduce((x,o)=>x+(+o.monto||0),0);return{...m,dm,tot:a.reduce((x,o)=>x+(+o.monto||0),0),meses:new Set(a.map(mesDe)).size}};
+  const act=mbs().filter(m=>m.activo!==false).map(row);
+  $('#gAct').textContent=act.length;$('#gPag').textContent=act.filter(m=>m.dm>0).length;$('#gPen').textContent=act.filter(m=>!m.dm).length;
+  $('#gTot').textContent=Q0(regs().filter(o=>o.tipo==='gary'&&mesDe(o)===mes).reduce((x,o)=>x+(+o.monto||0),0));
+  let l=fil==='baja'?mbs().filter(m=>m.activo===false).map(row):act;
+  if(fil==='pend')l=l.filter(m=>!m.dm);if(fil==='dio')l=l.filter(m=>m.dm>0);
+  if(q)l=l.filter(m=>norm([m.codigo,m.nombre,m.aldea,m.municipio,m.telefono].join(' ')).includes(q));
+  l.sort((a,b)=>(a.dm>0)-(b.dm>0)||(a.nombre||'').localeCompare(b.nombre||'','es'));
+  $('#gary').innerHTML=l.length?'<thead><tr><th>Código</th><th>Hermano</th><th>Lugar</th><th>Teléfono</th><th class="r">Cuota</th><th>Este mes</th><th class="r">Meses</th><th class="r">Total</th><th></th></tr></thead><tbody>'+l.map(m=>`<tr><td class="num">${esc(m.codigo)}</td><td><b>${esc(m.nombre)}</b></td><td>${esc([m.aldea,m.municipio].filter(Boolean).join(', '))}</td><td class="num">${esc(m.telefono)}</td><td class="r num">${m.cuota?Q0(m.cuota):'—'}</td><td>${m.dm?`<span class="tag ok num">Dio ${Q0(m.dm)}</span>`:'<span class="tag pend">Pendiente</span>'}</td><td class="r num">${m.meses}</td><td class="r num">${Q(m.tot)}</td><td class="r"><button class="btn sm" data-em="${esc(m.id)}">Ver / editar</button></td></tr>`).join('')+'</tbody>':`<tbody><tr><td class="lbl">${mbs().length?'Nadie coincide con el filtro.':'Todavía no hay hermanos registrados. Agréguelos con “+ Nuevo hermano” o cargue un listado.'}</td></tr></tbody>`;
+  const su=GI.sueltos.sort((a,b)=>b.tot-a.tot);
+  $('#gNuevos').innerHTML=su.length?'<thead><tr><th>Nombre escrito</th><th>Lugar</th><th class="r">Ofrendas</th><th class="r">Total</th><th>Asignar a</th><th></th></tr></thead><tbody>'+su.map((x,i)=>`<tr><td><b>${esc(x.n)}</b></td><td>${esc(lugar(x.o))}</td><td class="r num">${x.regs.length}</td><td class="r num">${Q(x.tot)}</td><td><select class="inp" data-asig="${i}" style="min-height:36px;font-size:14px"><option value="">— Elegir hermano —</option>${mbs().filter(m=>m.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select></td><td class="r"><button class="btn sm corn" data-reg="${i}">Registrar nuevo</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="lbl">No hay nombres pendientes.</td></tr></tbody>';
+}
+/* diálogo hermano */
+const FM=$('#fM');let mId=null;
+optList($('#mDep'),Object.keys(DEP),DEP0);optList($('#mMun'),DEP[DEP0],null);
+const mAld=()=>{$('#dlMAld').innerHTML=lugs().filter(x=>x.departamento===$('#mDep').value&&x.municipio===$('#mMun').value).map(x=>`<option value="${esc(x.nombre)}"></option>`).join('')};
+$('#mDep').addEventListener('change',()=>{optList($('#mMun'),DEP[$('#mDep').value],null);mAld()});$('#mMun').addEventListener('change',mAld);
+function sigCodigo(){let n=0;for(const m of mbs()){const k=/(\d+)\s*$/.exec(m.codigo||'');if(k)n=Math.max(n,+k[1])}return'G-'+String(n+1).padStart(4,'0')}
+function abrirMiembro(id,pre){
+  mId=id||null;const m=id?S.gary_miembros[id]:(pre||{});FM.reset();
+  $('#mT').textContent=id?'Hermano '+(m.codigo||''):'Nuevo hermano';
+  FM.codigo.value=m.codigo||(id?'':sigCodigo());FM.nombre.value=m.nombre||'';FM.telefono.value=m.telefono||'';FM.cuota.value=m.cuota||'';FM.fecha_ingreso.value=m.fecha_ingreso||hoy();FM.notas.value=m.notas||'';FM.activo.checked=m.activo!==false;
+  const dep=DEP[m.departamento]?m.departamento:DEP0;$('#mDep').value=dep;optList($('#mMun'),DEP[dep],m.municipio);FM.aldea.value=m.aldea||'';mAld();
+  const a=id?(GI.ap[id]||[]).slice().sort((x,y)=>mesDe(y).localeCompare(mesDe(x))):[];
+  $('#mHist').innerHTML=a.length?'<div class="lbl">Aportes registrados</div>'+a.slice(0,24).map(o=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px"><span>${esc(mesDe(o))} · ${esc(fmtF(o.fecha))} · unidad ${esc(o.movil)}</span><b class="num">${Q(o.monto)}</b></div>`).join(''):'';
+  $('#dMiembro').showModal();
+}
+$('#gNuevo').addEventListener('click',()=>abrirMiembro(null));
+$('#gary').addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(b)abrirMiembro(b.dataset.em)});
+let nuevoDe=null;
+$('#gNuevos').addEventListener('click',e=>{const b=e.target.closest('[data-reg]');if(!b)return;const x=GI.sueltos[+b.dataset.reg];nuevoDe=x;abrirMiembro(null,{nombre:x.n,departamento:x.o.departamento,municipio:x.o.municipio,aldea:x.o.aldea,cuota:x.o.monto})});
+$('#gNuevos').addEventListener('change',async e=>{const s2=e.target.closest('[data-asig]');if(!s2||!s2.value)return;const x=GI.sueltos[+s2.dataset.asig];
+  try{await vincular(x.regs,+s2.value);toast('Asignado')}catch(err){toast('No se pudo asignar')}});
+async function vincular(rs,id){const ids=rs.map(o=>o.id);const{error}=await sb.from('registros').update({miembro_id:id,gary_nuevo:false}).in('id',ids);if(error)throw error;for(const o of rs){S.registros[o.id]={...S.registros[o.id],miembro_id:id,gary_nuevo:false}}render()}
+$('#dMiembro').addEventListener('close',async()=>{
+  if($('#dMiembro').returnValue!=='ok'){nuevoDe=null;return}
+  const m={codigo:FM.codigo.value.trim()||sigCodigo(),nombre:FM.nombre.value.trim().replace(/\s+/g,' '),telefono:FM.telefono.value.trim(),departamento:$('#mDep').value,municipio:$('#mMun').value,aldea:FM.aldea.value.trim(),cuota:+FM.cuota.value||0,fecha_ingreso:FM.fecha_ingreso.value||null,notas:FM.notas.value.trim(),activo:FM.activo.checked};
+  if(!m.nombre)return;
+  try{
+    let row;
+    if(mId){const{data,error}=await sb.from('gary_miembros').update(m).eq('id',mId).select().single();if(error)throw error;row=data}
+    else{const{data,error}=await sb.from('gary_miembros').insert(m).select().single();if(error)throw error;row=data}
+    S.gary_miembros[row.id]=row;if(nuevoDe){await vincular(nuevoDe.regs,row.id);nuevoDe=null}
+    toast('Hermano guardado');render();
+  }catch(err){toast(/duplicate|unique/i.test(err.message||'')?'Ese código ya existe':'No se pudo guardar: '+(err.message||err))}
+});
+$('#gCsv').addEventListener('click',()=>{
+  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const mes=$('#gMes').value;
+  const rows=mbs().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(m=>{const a=GI.ap[m.id]||[];return[m.codigo,m.nombre,m.telefono,m.departamento,m.municipio,m.aldea,m.cuota,m.activo===false?'No':'Sí',m.fecha_ingreso,a.filter(o=>mesDe(o)===mes).reduce((x,o)=>x+(+o.monto||0),0),a.reduce((x,o)=>x+(+o.monto||0),0)].map(c).join(',')});
+  const txt='﻿'+[['Código','Nombre','Teléfono','Departamento','Municipio','Aldea','Cuota','Activo','Ingreso','Aporte '+mes,'Total aportado'].map(c).join(','),...rows].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='hermanos_grupo_gary_'+hoy()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+});
+$('#gCargar').addEventListener('click',async()=>{
+  const msg=$('#gMsg'),ok=[],mal=[];let next=+(sigCodigo().slice(2));for(const k of $('#gTxt').value.matchAll(/^\s*[A-Za-z]*-?(\d+)\t/gm))next=Math.max(next,+k[1]+1);
+  for(const raw of $('#gTxt').value.split(/\r?\n/)){if(!raw.trim())continue;const line=raw.includes('\t')?raw.replace(/^ +| +$/g,''):raw.trim();const sep=line.includes('\t')?'\t':line.includes(';')?';':',';const c=line.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+    if(/^c[oó]digo$/i.test(c[0]))continue;if(!c[1]){mal.push(line);continue}
+    const dep=DEPN[keyN(c[3]||'')]||(c[3]?null:DEP0);const mun=dep&&c[4]?MUNN[keyN(dep)+'|'+keyN(c[4])]:'';
+    if(c[3]&&!dep||c[4]&&!mun){mal.push(line);continue}
+    ok.push({codigo:c[0]||('G-'+String(next++).padStart(4,'0')),nombre:c[1].replace(/\s+/g,' '),telefono:c[2]||'',departamento:dep||DEP0,municipio:mun||'',aldea:c[5]||'',cuota:+String(c[6]||'').replace(/[^0-9.]/g,'')||0,activo:true})}
+  if(!ok.length){msg.textContent='No se encontró ninguna fila válida.';return}
+  try{for(let j=0;j<ok.length;j+=500){msg.textContent=`Cargando ${Math.min(j+500,ok.length)} de ${ok.length}…`;const{error}=await sb.from('gary_miembros').upsert(ok.slice(j,j+500),{onConflict:'codigo'});if(error)throw error}
+    const fresh=await fetchAll('gary_miembros');const o={};for(const r of fresh)o[r.id]=r;S.gary_miembros=o;render();
+    msg.textContent=`Listo: ${ok.length} hermanos cargados.`+(mal.length?` ${mal.length} filas no se reconocieron, por ejemplo: "${mal[0].slice(0,60)}".`:'');$('#gTxt').value=''}
+  catch(err){msg.textContent='No se pudo cargar: '+(err.message||err)}
+});
 
 /* ---------- registros y cargas ---------- */
 $('#qReg').addEventListener('input',render);
@@ -448,7 +546,7 @@ $('#lTabla').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');
   d.addEventListener('close',async()=>{if(d.returnValue!=='ok')return;const{error}=await sb.from('lugares').delete().eq('id',b.dataset.dl);if(error){toast('No se pudo quitar');return}delete S.lugares[b.dataset.dl];render()},{once:true})});
 function parseLista(txt){
   const ok=[],mal=[];
-  for(const raw of txt.split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+  for(const raw of txt.split(/\r?\n/)){if(!raw.trim())continue;const line=raw.includes('\t')?raw.replace(/^ +| +$/g,''):raw.trim();
     const sep=line.includes('\t')?'\t':line.includes(';')?';':',';const c=line.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
     if(c.length<3){mal.push(line);continue}
     const dep=DEPN[keyN(c[0])],mun=dep&&MUNN[keyN(dep)+'|'+keyN(c[1])];
